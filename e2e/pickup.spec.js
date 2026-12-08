@@ -81,15 +81,19 @@ test('E28 日期不符與查無今日紀錄分別提示', async ({ page, request
   await expect(dialog(page).locator('.pickup-message')).toContainText('查無今日');
 });
 
-test('E29 非取餐時段被拒', async ({ page, request }) => {
+test('E29 非取餐時段：沒有訂單列出時段，有今天晚餐單提示晚餐時段', async ({ page, request }) => {
   await resetAt(request, '2026-12-08 15:00:00');
   await page.goto('/pickup.html');
   await expect(page.locator('#current-meal')).toHaveText('非取餐時段');
 
-  await register(page, 'S011');
-
+  await register(page, 'S001');
   await expect(dialog(page)).toHaveAttribute('data-type', 'error');
   await expect(dialog(page).locator('.pickup-message')).toContainText('時段');
+  await closeDialog(page);
+
+  await register(page, 'S044');
+  await expect(dialog(page)).toHaveAttribute('data-type', 'error');
+  await expect(dialog(page).locator('.pickup-message')).toHaveText('餐別不符（此為晚餐訂單，請於 17:00–20:00 領取）');
 });
 
 test('E30 過了取餐時間沒取的人顯示未取餐', async ({ page, request }) => {

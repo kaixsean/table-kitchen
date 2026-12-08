@@ -1,4 +1,4 @@
-// US-4 取餐登記：規則（P1–P3）與 API（A27–A39），情境見 docs/US-4-測試情境.md
+// US-4 取餐登記：規則（P1–P3）與 API（A27–A41），情境見 docs/US-4-測試情境.md
 //
 // 介面約定：
 //   mealAt(now) → '午餐' | '晚餐' | null
@@ -135,19 +135,25 @@ describe('A29–A32 拒絕', () => {
   });
 
   it.each([
-    ['2026-12-08 10:59:59', 'S011'],
-    ['2026-12-08 15:00:00', 'S044'],
-    ['2026-12-08 16:59:59', 'S044'],
-    ['2026-12-08 20:00:01', 'S044'],
-  ])('A31 %s 不在開放時段（%s）', async (now, staff) => {
+    ['2026-12-08 15:00:00', 'S001'],
+    ['2026-12-08 15:00:00', 'S033'],
+  ])('A31 %s 不在開放時段、今天沒有訂單（%s）：列出兩個時段', async (now, staff) => {
     const { app, store } = setup(now);
     const res = await pickup(app, staff);
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('OUTSIDE_HOURS');
     expect(res.body.message).toMatch(/11:00/);
     expect(res.body.message).toMatch(/17:00/);
-    expect(statusOf(store, 'O031')).not.toBe('已取餐');
-    expect(statusOf(store, 'O037')).not.toBe('已取餐');
+    expect(statusOf(store, 'O034')).toBe('已訂');
+  });
+
+  it('A31 10:59:59 S011 今天午餐還沒到時間：提示午餐的領取時段', async () => {
+    const { app, store } = setup('2026-12-08 10:59:59');
+    const res = await pickup(app, 'S011');
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('OUTSIDE_HOURS');
+    expect(res.body.message).toBe('尚未到取餐時間（此為午餐訂單，請於 11:00–14:00 領取）');
+    expect(statusOf(store, 'O031')).toBe('已訂');
   });
 
   it('A32 晚餐時段來登記沒取的午餐：逾時', async () => {
@@ -160,17 +166,36 @@ describe('A29–A32 拒絕', () => {
   });
 });
 
-describe('A39 餐別不符', () => {
-  it('12-08 12:00 S044 只訂了今天晚餐：提示餐別錯誤與正確時段', async () => {
+const WRONG_DINNER = '餐別不符（此為晚餐訂單，請於 17:00–20:00 領取）';
+
+describe('A39–A41 餐別不符與時段外的提示', () => {
+  it('A39 12-08 12:00 S044 只訂了今天晚餐：提示餐別錯誤與正確時段', async () => {
     const { app, store } = setup('2026-12-08 12:00:00');
     const res = await pickup(app, 'S044');
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('WRONG_MEAL');
-    expect(res.body.message).toMatch(/晚餐/);
-    expect(res.body.message).toMatch(/素咖哩飯/);
-    expect(res.body.message).toMatch(/17:00/);
-    expect(res.body.message).not.toMatch(/日期不符/);
+    expect(res.body.message).toBe(WRONG_DINNER);
     expect(statusOf(store, 'O037')).toBe('已訂');
+  });
+
+  it.each(['2026-12-08 10:00:00', '2026-12-08 15:00:00', '2026-12-08 16:59:59'])('A40 %s 時段外領今天晚餐單：餐別不符', async (now) => {
+    const { app, store } = setup(now);
+    const res = await pickup(app, 'S044');
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('WRONG_MEAL');
+    expect(res.body.message).toBe(WRONG_DINNER);
+    expect(statusOf(store, 'O037')).toBe('已訂');
+  });
+
+  it.each([
+    ['2026-12-08 15:00:00', 'S011', 'O031'],
+    ['2026-12-08 20:00:01', 'S044', 'O037'],
+  ])('A41 %s 時段外、今天的單已逾時（%s）', async (now, staff, orderId) => {
+    const { app, store } = setup(now);
+    const res = await pickup(app, staff);
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('OVERDUE');
+    expect(statusOf(store, orderId)).toBe('未取餐');
   });
 });
 
