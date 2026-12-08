@@ -105,3 +105,13 @@ main { padding: 12px 24px 48px; }
 #pickup-dialog[data-type="error"] .pickup-title, .pickup-message { color: var(--err); }
 .pickup-item { font-size: 1.6rem; font-weight: 700; }
 .pickup-meal { color: var(--muted); }
+
+/* US-5 月結扣款 */
+.admin-only { margin: 12px 24px 0; padding: 10px 14px; border-radius: 6px; border: 1px solid #d4a72c; background: #fff8c5; color: #7d4e00; }
+.admin-only[hidden] { display: none; }
+.settlement-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0 16px; }
+.settlement-form label { display: inline-flex; gap: 6px; align-items: center; }
+.settlement-table { border-collapse: collapse; background: #fff; border: 1px solid var(--line); min-width: 560px; }
+.settlement-table th, .settlement-table td { padding: 6px 12px; border-bottom: 1px solid #eaeef2; text-align: left; }
+.settlement-table .count, .settlement-table .amount { text-align: right; font-variant-numeric: tabular-nums; }
+.settlement-table tfoot th { border-top: 2px solid var(--line); }

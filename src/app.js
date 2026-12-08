@@ -3,6 +3,7 @@ import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, findOrderOf,
 import { isValidTime } from './clock.js';
 import { buildPrepList, isValidDate } from './kitchen.js';
 import { markNoShows, mealAt, findPickup, todayOrders } from './pickup.js';
+import { buildSettlement, toCsv } from './settlement.js';
 
 const PUBLIC_DIR = new URL('../public/', import.meta.url).pathname;
 
@@ -173,6 +174,39 @@ export function createApp({ store, clock }) {
       meal: mealAt(now),
       orders: todayOrders({ orders: store.orders, menu: store.menu, staff: store.staff, now }),
     });
+  });
+
+  // US-5 月結扣款：僅限管理員（下拉選單選「管理員」，不做帳密登入）
+  function settlementOf(req, res) {
+    if (req.query.role !== 'admin') {
+      fail(res, 403, 'FORBIDDEN', '僅限管理員操作');
+      return null;
+    }
+    const { from, to } = req.query;
+    if (!isValidDate(from) || !isValidDate(to)) {
+      fail(res, 400, 'INVALID_DATE', '日期格式應為 YYYY-MM-DD');
+      return null;
+    }
+    if (from > to) {
+      fail(res, 400, 'INVALID_RANGE', '起日不可晚於迄日');
+      return null;
+    }
+    return buildSettlement({ from, to, menu: store.menu, staff: store.staff, orders: store.orders, subsidy: store.subsidy });
+  }
+
+  app.get('/api/settlement', (req, res) => {
+    const result = settlementOf(req, res);
+    if (result) res.json(result);
+  });
+
+  app.get('/api/settlement.csv', (req, res) => {
+    const result = settlementOf(req, res);
+    if (!result) return;
+    const name = `扣款_${result.from}_${result.to}.csv`;
+    res.set('Content-Type', 'text/csv; charset=utf-8');
+    res.set('Content-Disposition',
+      `attachment; filename="settlement_${result.from}_${result.to}.csv"; filename*=UTF-8''${encodeURIComponent(name)}`);
+    res.send(toCsv(result));
   });
 
   app.get('/api/clock', (req, res) => {

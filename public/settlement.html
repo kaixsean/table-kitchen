@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>月結扣款</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>月結扣款</h1>
+    <div class="controls">
+      <label>身分
+        <select id="role">
+          <option value="">請選擇身分</option>
+          <option value="admin">管理員</option>
+        </select>
+      </label>
+      <a href="/">回訂餐頁</a>
+    </div>
+  </header>
+
+  <p id="admin-only" class="admin-only">僅限管理員操作，請在「身分」選擇「管理員」。</p>
+  <p id="message" role="status" aria-live="polite" hidden></p>
+
+  <main>
+    <form id="settlement-form" class="settlement-form">
+      <label>起日 <input id="from" type="date" required></label>
+      <label>迄日 <input id="to" type="date" required></label>
+      <button id="calc-btn" type="submit">查詢</button>
+      <button id="download-btn" type="button">下載 CSV</button>
+      <span class="hint">期間依供餐日計算，含頭尾；每餐扣款＝單價 − 補助，最低 0；已取消不扣。</span>
+    </form>
+
+    <table id="settlement-table" class="settlement-table" hidden>
+      <thead>
+        <tr><th>員工編號</th><th>姓名</th><th>單位</th><th>份數</th><th>扣款合計</th></tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr id="settlement-total"><th colspan="3">合計</th><th class="count"></th><th class="amount"></th></tr>
+      </tfoot>
+    </table>
+  </main>
+
+  <script type="module" src="settlement.js"></script>
+</body>
+</html>

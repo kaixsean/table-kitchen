@@ -9,6 +9,7 @@ export function loadSeed() {
     menu: readJson('menu.json'),
     staff: readJson('staff.json'),
     orders: readJson('orders_seed.json'),
+    subsidy: readJson('subsidy.json'),
   };
 }
 
@@ -21,6 +22,7 @@ export function createStore(data) {
       store.menu = fresh.menu;
       store.staff = fresh.staff;
       store.orders = fresh.orders;
+      store.subsidy = fresh.subsidy ?? {};
     },
   };
   store.reset();
