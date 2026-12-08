@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>取餐登記</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>取餐登記</h1>
+    <div class="controls">
+      <span>現在 <strong id="pickup-now"></strong></span>
+      <span>目前時段 <strong id="current-meal"></strong></span>
+      <span class="hint">開放時段：午餐 11:00–14:00、晚餐 17:00–20:00</span>
+      <a href="/">回訂餐頁</a>
+    </div>
+  </header>
+
+  <main>
+    <form id="pickup-form" class="pickup-form">
+      <label>員工編號
+        <input id="pickup-staff" placeholder="例如 S011" autocomplete="off" spellcheck="false" autofocus>
+      </label>
+      <button id="pickup-btn" type="submit">登記取餐</button>
+    </form>
+
+    <section class="pickup-today">
+      <h2>今日取餐狀況 <span id="pickup-date" class="hint"></span></h2>
+      <ul id="pickup-list"></ul>
+    </section>
+  </main>
+
+  <dialog id="pickup-dialog">
+    <div class="pickup-body"></div>
+    <form method="dialog">
+      <button id="pickup-close" type="submit">關閉</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="pickup.js"></script>
+</body>
+</html>

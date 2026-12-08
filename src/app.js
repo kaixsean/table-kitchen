@@ -2,6 +2,7 @@ import express from 'express';
 import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, findOrderOf, validateOrder, validateCancel } from './rules.js';
 import { isValidTime } from './clock.js';
 import { buildPrepList, isValidDate } from './kitchen.js';
+import { markNoShows, mealAt, findPickup, todayOrders } from './pickup.js';
 
 const PUBLIC_DIR = new URL('../public/', import.meta.url).pathname;
 
@@ -19,6 +20,12 @@ export function createApp({ store, clock }) {
   const app = express();
   app.use(express.json());
   app.use(express.static(PUBLIC_DIR));
+
+  // US-4：查詢或登記前，先把逾時未取的「已訂」標記為「未取餐」
+  app.use('/api', (req, res, next) => {
+    markNoShows({ orders: store.orders, menu: store.menu, now: clock.now() });
+    next();
+  });
 
   function menuView(item, staffId, now) {
     const remaining = remainingOf(item, store.orders);
@@ -133,6 +140,39 @@ export function createApp({ store, clock }) {
       return fail(res, 400, 'INVALID_DATE', '日期格式應為 YYYY-MM-DD');
     }
     res.json(buildPrepList({ date, menu: store.menu, staff: store.staff, orders: store.orders }));
+  });
+
+  // US-4 取餐登記：body { staff } 為輸入的員工編號
+  app.post('/api/pickup', (req, res) => {
+    const raw = req.body?.staff;
+    const staffId = typeof raw === 'string' ? raw.trim() : '';
+    if (!staffId) return fail(res, 400, 'BAD_REQUEST', '請輸入員工編號');
+    const person = store.staff.find((s) => s.id === staffId);
+    if (!person) return fail(res, 404, 'STAFF_NOT_FOUND', `找不到員工 ${staffId}`);
+
+    const result = findPickup({ staffId, orders: store.orders, menu: store.menu, now: clock.now() });
+    if (!result.ok) return fail(res, 409, result.code, result.message);
+
+    result.order.status = STATUS.PICKED_UP;
+    const { item } = result;
+    res.json({
+      order: result.order,
+      staff: { id: person.id, name: person.name, unit: person.unit },
+      item: { id: item.id, name: item.name, veg: item.veg },
+      meal: result.meal,
+      date: result.date,
+    });
+  });
+
+  // 今日取餐狀況
+  app.get('/api/pickup', (req, res) => {
+    const now = clock.now();
+    res.json({
+      now,
+      date: now.slice(0, 10),
+      meal: mealAt(now),
+      orders: todayOrders({ orders: store.orders, menu: store.menu, staff: store.staff, now }),
+    });
   });
 
   app.get('/api/clock', (req, res) => {

@@ -86,3 +86,22 @@ main { padding: 12px 24px 48px; }
   .prep-meal { border: none; padding: 0; break-inside: avoid-page; }
   .prep-unit { break-inside: avoid; }
 }
+
+/* US-4 取餐登記 */
+.pickup-form { display: flex; gap: 8px; align-items: center; margin: 12px 0 20px; font-size: 1.1rem; }
+.pickup-form label { display: inline-flex; gap: 8px; align-items: center; }
+#pickup-staff { width: 10em; font-family: ui-monospace, monospace; font-size: 1.1rem; }
+.pickup-today { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+.pickup-today h2 { margin: 0 0 8px; font-size: 1.05rem; }
+#pickup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pickup-row { grid-template-columns: 4em 12em 1fr 5em; }
+#pickup-dialog { min-width: 300px; border: 2px solid var(--line); border-radius: 10px; padding: 20px 24px; text-align: center; }
+#pickup-dialog::backdrop { background: rgba(0, 0, 0, .35); }
+#pickup-dialog[data-type="success"] { border-color: var(--ok); }
+#pickup-dialog[data-type="error"] { border-color: var(--err); }
+#pickup-dialog p { margin: 6px 0; }
+.pickup-title { font-weight: 600; }
+#pickup-dialog[data-type="success"] .pickup-title { color: var(--ok); }
+#pickup-dialog[data-type="error"] .pickup-title, .pickup-message { color: var(--err); }
+.pickup-item { font-size: 1.6rem; font-weight: 700; }
+.pickup-meal { color: var(--muted); }
