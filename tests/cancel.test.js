@@ -82,12 +82,18 @@ describe('A12–A13 取消成功', () => {
     expect(await menuItem(app, 'M1209B')).toMatchObject({ remaining: 30, ordered: false, alreadyOrdered: false, orderId: null });
   });
 
-  it('A13 取消後可重新訂同日同餐', async () => {
+  it('A13 取消後可重新訂同一品項', async () => {
+    const { app } = setup('2026-12-08 10:00:00');
+    const { body } = await order(app, 'S001', 'M1209B');
+    await cancel(app, body.order.id, 'S001');
+    expect((await order(app, 'S001', 'M1209B')).status).toBe(201);
+  });
+
+  it('A13 取消後可改訂同日同餐的其他品項', async () => {
     const { app } = setup('2026-12-08 10:00:00');
     const { body } = await order(app, 'S001', 'M1209B');
     await cancel(app, body.order.id, 'S001');
     expect((await order(app, 'S001', 'M1209A')).status).toBe(201);
-    expect((await order(app, 'S001', 'M1209B')).status).toBe(201);
   });
 });
 

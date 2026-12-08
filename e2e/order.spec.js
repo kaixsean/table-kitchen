@@ -77,7 +77,9 @@ test('E5 訂購成功：顯示成功訊息、剩餘減 1、同餐其他品項停
   await expect(page.locator('#message')).toHaveAttribute('data-type', 'success');
   await expect(page.locator('#message')).toContainText('咖哩雞飯');
   await expect(c.locator('.remaining')).toHaveText('29');
-  await expect(c.locator('.order-btn')).toBeDisabled();
+  // US-2：自己訂的那張卡片改為「取消」按鈕，不再有訂購按鈕
+  await expect(c.locator('.order-btn')).toHaveCount(0);
+  await expect(c.locator('.cancel-btn')).toBeVisible();
   await expect(c.locator('.status')).toHaveText('已訂購');
   await expect(card(page, 'M1209A').locator('.order-btn')).toBeDisabled();
   await expect(card(page, 'M1209A').locator('.status')).toHaveText('本餐已訂');
