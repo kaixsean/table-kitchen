@@ -36,7 +36,7 @@ describe('A1 菜單狀態', () => {
     expect(m).toMatchObject({
       id: 'M1209B', date: '2026-12-09', meal: '午餐', name: '咖哩雞飯', price: 85,
       quota: 30, remaining: 30, deadline: '2026-12-08 16:00:00',
-      expired: false, full: false, alreadyOrdered: false,
+      expired: false, full: false, alreadyOrdered: false, ordered: false,
     });
   });
 
@@ -78,6 +78,27 @@ describe('A2 成功訂購', () => {
     await order(app, 'S001', 'M1209B');
     expect((await menuItem(app, 'M1209A', 'S001')).alreadyOrdered).toBe(true);
     expect((await menuItem(app, 'M1209A', 'S002')).alreadyOrdered).toBe(false);
+  });
+
+  it('ordered 只標示該員工實際訂的品項，同餐其他品項為 false', async () => {
+    const { app } = setup('2026-12-08 10:00:00');
+    await order(app, 'S001', 'M1209B');
+    expect(await menuItem(app, 'M1209B', 'S001')).toMatchObject({ ordered: true, alreadyOrdered: true });
+    expect(await menuItem(app, 'M1209A', 'S001')).toMatchObject({ ordered: false, alreadyOrdered: true });
+    expect((await menuItem(app, 'M1209B', 'S002')).ordered).toBe(false);
+  });
+
+  it('已取消的訂單不算 ordered', async () => {
+    const { app, store } = setup('2026-12-08 10:00:00');
+    const res = await order(app, 'S001', 'M1209B');
+    store.orders.find((o) => o.id === res.body.order.id).status = '已取消';
+    expect(await menuItem(app, 'M1209B', 'S001')).toMatchObject({ ordered: false, alreadyOrdered: false });
+  });
+
+  it('未選員工時 ordered 為 false', async () => {
+    const { app } = setup('2026-12-08 10:00:00');
+    const res = await request(app).get('/api/menu');
+    expect(res.body.find((x) => x.id === 'M1209A').ordered).toBe(false);
   });
 });
 
