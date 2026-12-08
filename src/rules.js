@@ -64,7 +64,7 @@ export function validateOrder({ staffId, item, orders, menu, now }) {
   return { ok: true };
 }
 
-// US-2 取消規則；檢查順序：身分不符 → 已取消 → 逾期，同時違反時只回報第一項
+// US-2 取消規則；檢查順序：身分不符 → 已取消 → 逾期 → 狀態非已訂，同時違反時只回報第一項
 export function validateCancel({ staffId, order, item, now }) {
   if (order.staff !== staffId) {
     return { ok: false, code: 'NOT_OWNER', message: '只能取消自己的訂單' };
@@ -77,6 +77,10 @@ export function validateCancel({ staffId, order, item, now }) {
       ok: false, code: 'DEADLINE_PASSED',
       message: `已過取消截止時間（${shortTime(deadlineOf(item))}），無法取消「${item.name}」`,
     };
+  }
+  // 12-08 決策：僅限「已訂」可取消（已取餐、未取餐不可）
+  if (order.status !== STATUS.ORDERED) {
+    return { ok: false, code: 'NOT_CANCELLABLE', message: `此訂單狀態為「${order.status}」，只有「已訂」的訂單可以取消` };
   }
   return { ok: true };
 }
