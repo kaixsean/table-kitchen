@@ -38,8 +38,18 @@ W7｜員工餐廳訂餐網站。同仁線上訂餐、取消；廚房看備餐單
 
 - **一次只做一個 US**，依需求清單順序實作；後續 US 的影響留到該 US 再處理。
 - 實作前先確認該 US 的驗收條件與相關決策紀錄。
-- 技術架構尚未決定，選定後請更新本節與下方「開發指令」。
+- 技術架構：Node + Express + 原生 HTML/JS，資料存記憶體（啟動時載入 `data/*.json`）。時間一律用台北時間字串 `YYYY-MM-DD HH:mm:ss`，可用模擬時間（`PUT /api/clock`）。
+- 測試先行：各 US 的測試情境寫在 `docs/US-n-測試情境.md`，先寫測試再實作。
+
+## Commit 規則
+
+- **開發與測試分開 commit**：測試一條、實作一條，不混在同一個 commit。
+- **每個功能獨立一條 commit**：不同 US（或同一 US 內不同功能）不合併在同一個 commit。
+- 文件、設定等非功能性變更也各自獨立 commit。
+- Commit 訊息前綴：開發（實作）用 `feat:`，測試用 `test:`，文件用 `docs:`，設定或套件用 `chore:`。例：`test: US-1 訂餐規則、API 與 E2E 測試`、`feat: US-1 訂餐規則與 API`。
 
 ## 開發指令
 
-（尚未建立）
+- `npm start`：啟動伺服器（預設 port 3000，可用 `PORT` 指定）
+- `npm test`：後端單元與 API 測試（Vitest，`tests/`）
+- `npm run test:e2e`：前端 E2E（Playwright，`e2e/`，自動以 port 3100 啟動伺服器）
