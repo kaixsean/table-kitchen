@@ -21,6 +21,11 @@ export function remainingOf(item, orders) {
   return Math.max(0, item.quota - used);
 }
 
+// 該員工是否訂了這個品項（已取消不算）
+export function hasOrdered(staffId, item, orders) {
+  return orders.some((o) => o.staff === staffId && o.item === item.id && isActive(o));
+}
+
 // 該員工同日同餐的有效訂單（已取消不算），找不到回傳 null
 export function findDuplicate(staffId, item, orders, menu) {
   const menuById = new Map(menu.map((m) => [m.id, m]));

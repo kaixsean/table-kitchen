@@ -39,11 +39,12 @@ function dayLabel(date) {
 
 const shortTime = (t) => `${Number(t.slice(5, 7))}/${Number(t.slice(8, 10))} ${t.slice(11, 16)}`;
 
-// 不可訂的原因；優先序：已截止 → 額滿 → 已訂購
+// 不可訂的原因；優先序：已訂購（自己訂的這項）→ 已截止 → 額滿 → 本餐已訂（同餐訂了別的）
 function unavailableReason(item) {
+  if (item.ordered) return '已訂購';
   if (item.expired) return '已截止';
   if (item.full) return '額滿';
-  if (item.alreadyOrdered) return '已訂購';
+  if (item.alreadyOrdered) return '本餐已訂';
   return '';
 }
 

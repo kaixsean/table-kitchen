@@ -1,5 +1,5 @@
 import express from 'express';
-import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, validateOrder } from './rules.js';
+import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, hasOrdered, validateOrder } from './rules.js';
 import { isValidTime } from './clock.js';
 
 const PUBLIC_DIR = new URL('../public/', import.meta.url).pathname;
@@ -28,6 +28,7 @@ export function createApp({ store, clock }) {
       expired: isExpired(item, now),
       full: remaining === 0,
       alreadyOrdered: staffId ? findDuplicate(staffId, item, store.orders, store.menu) !== null : false,
+      ordered: staffId ? hasOrdered(staffId, item, store.orders) : false,
     };
   }
 
