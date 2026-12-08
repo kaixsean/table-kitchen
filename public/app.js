@@ -1,0 +1,160 @@
+const $ = (sel) => document.querySelector(sel);
+const staffSelect = $('#staff');
+const simTime = $('#sim-time');
+const timeMode = $('#time-mode');
+const messageBox = $('#message');
+const menuRoot = $('#menu');
+
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+let menuRequest = 0;
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+  });
+  const body = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, body };
+}
+
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  for (const child of [].concat(children)) {
+    if (child !== null && child !== undefined) node.append(child);
+  }
+  return node;
+}
+
+function showMessage(type, text) {
+  messageBox.dataset.type = type;
+  messageBox.textContent = text;
+  messageBox.hidden = false;
+}
+
+function dayLabel(date) {
+  const d = new Date(`${date}T00:00:00Z`);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEKDAYS[d.getUTCDay()]}）`;
+}
+
+const shortTime = (t) => `${Number(t.slice(5, 7))}/${Number(t.slice(8, 10))} ${t.slice(11, 16)}`;
+
+// 不可訂的原因；優先序：已截止 → 額滿 → 已訂同餐
+function unavailableReason(item) {
+  if (item.expired) return '已截止';
+  if (item.full) return '額滿';
+  if (item.alreadyOrdered) return '已訂同餐';
+  return '';
+}
+
+function renderCard(item, hasStaff) {
+  const reason = unavailableReason(item);
+  const button = el('button', { type: 'button', className: 'order-btn', textContent: '訂購' });
+  button.disabled = !hasStaff || reason !== '';
+  button.addEventListener('click', () => placeOrder(item));
+
+  return el('article', { className: `card${reason ? ' unavailable' : ''}` }, [
+    el('div', { className: 'name', textContent: item.name }, item.veg ? el('span', { className: 'veg', textContent: '素' }) : null),
+    el('div', { className: 'info' }, [
+      `$${item.price}・剩餘 `,
+      el('span', { className: 'remaining', textContent: String(item.remaining) }),
+      ` / ${item.quota} 份`,
+    ]),
+    el('div', { className: 'actions' }, [
+      el('span', { className: 'status', textContent: reason }),
+      button,
+    ]),
+  ]);
+}
+
+function renderMenu(items) {
+  const hasStaff = staffSelect.value !== '';
+  const days = new Map();
+  for (const item of items) {
+    if (!days.has(item.date)) days.set(item.date, new Map());
+    const meals = days.get(item.date);
+    if (!meals.has(item.meal)) meals.set(item.meal, []);
+    meals.get(item.meal).push(item);
+  }
+
+  const sections = [];
+  if (!hasStaff) sections.push(el('p', { className: 'hint', textContent: '請先在上方選擇員工再訂餐。' }));
+  for (const [date, meals] of [...days].sort(([a], [b]) => a.localeCompare(b))) {
+    const mealBlocks = [...meals].map(([meal, list]) => el('section', { className: 'meal' }, [
+      el('h3', {}, [meal, el('span', { className: 'meal-deadline', textContent: `截止 ${shortTime(list[0].deadline)}` })]),
+      el('div', { className: 'cards' }, list.map((item) => {
+        const card = renderCard(item, hasStaff);
+        card.dataset.item = item.id;
+        return card;
+      })),
+    ]));
+    sections.push(el('section', { className: 'day' }, [el('h2', { textContent: dayLabel(date) }), ...mealBlocks]));
+  }
+  menuRoot.replaceChildren(...sections);
+}
+
+async function loadMenu() {
+  const requestId = ++menuRequest;
+  const query = new URLSearchParams({ staff: staffSelect.value });
+  const { ok, body } = await api(`/api/menu?${query}`);
+  if (requestId !== menuRequest) return; // 已有較新的請求
+  if (!ok) {
+    showMessage('error', body.message ?? '無法載入菜單');
+    return;
+  }
+  renderMenu(body);
+}
+
+async function loadClock() {
+  const { ok, body } = await api('/api/clock');
+  if (!ok) return;
+  simTime.value = body.now;
+  timeMode.textContent = body.simulated ? '模擬時間中' : '真實時間';
+  timeMode.classList.toggle('simulated', body.simulated);
+}
+
+async function placeOrder(item) {
+  for (const btn of menuRoot.querySelectorAll('.order-btn')) btn.disabled = true;
+  const { ok, body } = await api('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify({ staff: staffSelect.value, item: item.id }),
+  });
+  if (ok) {
+    showMessage('success', `訂購成功：${dayLabel(item.date)} ${item.meal}「${item.name}」`);
+  } else {
+    showMessage('error', body.message ?? '訂購失敗，請稍後再試');
+  }
+  // 不論成功或被拒，都以後端最新狀態重畫
+  await Promise.all([loadMenu(), loadClock()]);
+}
+
+async function setClock(now) {
+  const { ok, body } = await api('/api/clock', { method: 'PUT', body: JSON.stringify({ now }) });
+  if (!ok) {
+    showMessage('error', body.message ?? '無法設定時間');
+    return;
+  }
+  await Promise.all([loadClock(), loadMenu()]);
+}
+
+$('#time-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  setClock(simTime.value.trim());
+});
+$('#clear-time').addEventListener('click', () => setClock(null));
+staffSelect.addEventListener('change', () => {
+  messageBox.hidden = true;
+  loadMenu();
+});
+
+async function init() {
+  const { ok, body } = await api('/api/staff');
+  if (ok) {
+    staffSelect.append(...body.map((s) => el('option', { value: s.id, textContent: `${s.id} ${s.name}・${s.unit}` })));
+  } else {
+    showMessage('error', '無法載入員工清單');
+  }
+  await Promise.all([loadClock(), loadMenu()]);
+}
+
+init();

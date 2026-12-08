@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>員工餐廳訂餐</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>員工餐廳訂餐</h1>
+    <div class="controls">
+      <label>員工
+        <select id="staff">
+          <option value="">請選擇員工</option>
+        </select>
+      </label>
+      <form id="time-form" class="time">
+        <label>現在時間
+          <input id="sim-time" placeholder="YYYY-MM-DD HH:mm:ss" autocomplete="off" spellcheck="false">
+        </label>
+        <button id="apply-time" type="submit">套用模擬時間</button>
+        <button id="clear-time" type="button">使用真實時間</button>
+        <span id="time-mode" class="time-mode"></span>
+      </form>
+    </div>
+  </header>
+
+  <p id="message" role="status" aria-live="polite" hidden></p>
+
+  <main id="menu"></main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

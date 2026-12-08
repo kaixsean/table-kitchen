@@ -1,0 +1,55 @@
+// US-1 訂餐規則（純函式）
+export const STATUS = { ORDERED: '已訂', PICKED_UP: '已取餐', NOT_PICKED_UP: '未取餐', CANCELLED: '已取消' };
+
+const isActive = (order) => order.status !== STATUS.CANCELLED;
+
+// 截止點：供餐日前一「日曆天」16:00:00
+export function deadlineOf(item) {
+  const d = new Date(`${item.date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return `${d.toISOString().slice(0, 10)} 16:00:00`;
+}
+
+// 16:00:00（含）起逾期；時間字串同格式可直接比較
+export function isExpired(item, now) {
+  return now >= deadlineOf(item);
+}
+
+// 剩餘 = quota − 非已取消訂單數，最低 0
+export function remainingOf(item, orders) {
+  const used = orders.filter((o) => o.item === item.id && isActive(o)).length;
+  return Math.max(0, item.quota - used);
+}
+
+// 該員工同日同餐的有效訂單（已取消不算），找不到回傳 null
+export function findDuplicate(staffId, item, orders, menu) {
+  const menuById = new Map(menu.map((m) => [m.id, m]));
+  return orders.find((o) => {
+    if (o.staff !== staffId || !isActive(o)) return false;
+    const m = menuById.get(o.item);
+    return m !== undefined && m.date === item.date && m.meal === item.meal;
+  }) ?? null;
+}
+
+const shortDate = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+const shortTime = (time) => `${shortDate(time.slice(0, 10))} ${time.slice(11, 16)}`;
+
+// 檢查順序：逾期 → 額滿 → 重複；同時違反時只回報第一項
+export function validateOrder({ staffId, item, orders, menu, now }) {
+  if (isExpired(item, now)) {
+    return {
+      ok: false, code: 'DEADLINE_PASSED',
+      message: `已過訂餐截止時間（${shortTime(deadlineOf(item))}），無法訂購「${item.name}」`,
+    };
+  }
+  if (remainingOf(item, orders) === 0) {
+    return { ok: false, code: 'SOLD_OUT', message: `「${item.name}」已額滿` };
+  }
+  if (findDuplicate(staffId, item, orders, menu)) {
+    return {
+      ok: false, code: 'DUPLICATE',
+      message: `您已訂購 ${shortDate(item.date)} ${item.meal}，同日同餐不可重複訂購`,
+    };
+  }
+  return { ok: true };
+}

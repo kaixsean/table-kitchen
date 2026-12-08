@@ -1,0 +1,95 @@
+import express from 'express';
+import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, validateOrder } from './rules.js';
+import { isValidTime } from './clock.js';
+
+const PUBLIC_DIR = new URL('../public/', import.meta.url).pathname;
+
+const fail = (res, status, code, message) => res.status(status).json({ code, message });
+
+function nextOrderId(orders) {
+  const max = orders.reduce((n, o) => {
+    const m = /^O(\d+)$/.exec(o.id);
+    return m ? Math.max(n, Number(m[1])) : n;
+  }, 0);
+  return `O${String(max + 1).padStart(3, '0')}`;
+}
+
+export function createApp({ store, clock }) {
+  const app = express();
+  app.use(express.json());
+  app.use(express.static(PUBLIC_DIR));
+
+  function menuView(item, staffId, now) {
+    const remaining = remainingOf(item, store.orders);
+    return {
+      ...item,
+      remaining,
+      deadline: deadlineOf(item),
+      expired: isExpired(item, now),
+      full: remaining === 0,
+      alreadyOrdered: staffId ? findDuplicate(staffId, item, store.orders, store.menu) !== null : false,
+    };
+  }
+
+  app.get('/api/staff', (req, res) => {
+    res.json(store.staff);
+  });
+
+  app.get('/api/menu', (req, res) => {
+    const staffId = typeof req.query.staff === 'string' ? req.query.staff : '';
+    const now = clock.now();
+    res.json(store.menu.map((item) => menuView(item, staffId, now)));
+  });
+
+  app.post('/api/orders', (req, res) => {
+    const { staff: staffId, item: itemId } = req.body ?? {};
+    if (typeof staffId !== 'string' || !staffId || typeof itemId !== 'string' || !itemId) {
+      return fail(res, 400, 'BAD_REQUEST', '請選擇員工與品項');
+    }
+    if (!store.staff.some((s) => s.id === staffId)) {
+      return fail(res, 400, 'STAFF_NOT_FOUND', `找不到員工 ${staffId}`);
+    }
+    const item = store.menu.find((m) => m.id === itemId);
+    if (!item) {
+      return fail(res, 404, 'ITEM_NOT_FOUND', `找不到品項 ${itemId}`);
+    }
+
+    // 檢查與寫入之間沒有 await，單執行緒下不會被其他請求插隊
+    const now = clock.now();
+    const result = validateOrder({ staffId, item, orders: store.orders, menu: store.menu, now });
+    if (!result.ok) {
+      return fail(res, 409, result.code, result.message);
+    }
+    const order = { id: nextOrderId(store.orders), staff: staffId, item: itemId, ordered_at: now, status: STATUS.ORDERED };
+    store.orders.push(order);
+    res.status(201).json({ order, item: menuView(item, staffId, now) });
+  });
+
+  app.get('/api/clock', (req, res) => {
+    res.json({ now: clock.now(), simulated: clock.isSimulated() });
+  });
+
+  // { now: 'YYYY-MM-DD HH:mm:ss' } 設定模擬時間；{ now: null } 改回真實時間
+  app.put('/api/clock', (req, res) => {
+    const value = req.body?.now ?? null;
+    if (value !== null && !isValidTime(value)) {
+      return fail(res, 400, 'INVALID_TIME', '時間格式應為 YYYY-MM-DD HH:mm:ss');
+    }
+    clock.set(value);
+    res.json({ now: clock.now(), simulated: clock.isSimulated() });
+  });
+
+  // 訂單還原成種子資料（展示用）
+  app.post('/api/admin/reset', (req, res) => {
+    store.reset();
+    res.json({ orders: store.orders.length });
+  });
+
+  // JSON 格式錯誤等
+  app.use((err, req, res, next) => {
+    if (err.type === 'entity.parse.failed') return fail(res, 400, 'BAD_REQUEST', '請求格式錯誤');
+    next(err);
+  });
+
+  return app;
+}
