@@ -15,6 +15,7 @@ US-1（訂餐）已完成並 commit。依需求清單順序進行 US-2：同仁�
 | 2 | 可以取消自己的訂單 | R10、A12、A13、A16、E11、E12、E13 |
 | 3 | 截止前才可以取消，截止後無法取消 | R10、R11、R14、A14、E14、E15 |
 | 4 | 成功取消後，餐點數量恢復（加回一份） | A12、A16、A18、E12、E13、E17 |
+| 5 | 只有狀態為「已訂」的訂單可以取消（12-08 決策） | R15、A20 |
 
 其餘測試（R13、A17、A19）為輔助：重複取消、輸入錯誤、我的訂單清單與 `orderId` 欄位。
 
@@ -24,14 +25,14 @@ US-1（訂餐）已完成並 commit。依需求清單順序進行 US-2：同仁�
 - 取消 = 把訂單狀態改成「已取消」（保留紀錄，供 US-5 扣款判斷），不刪除。
 - 取消後名額釋出：`remainingOf` 本來就不算已取消，不需改規則。
 - 取消後可重新訂同日同餐（US-1 決策，`findDuplicate` 已排除已取消）。
-- 檢查順序：訂單不存在 → 身分不符 → 已取消 → 逾期；同時違反回報一項即可。
-- 「已取餐／未取餐」的單都發生在供餐日，必定已過截止，會以逾期被拒。
+- 只有狀態為「已訂」的訂單可取消（12-08 決策：僅限「已訂購」且未超過截止時間）。「已取餐／未取餐」即使時間在截止前（例如模擬時間調回過去）也拒絕。
+- 檢查順序：訂單不存在 → 身分不符 → 已取消 → 逾期 → 狀態非已訂；同時違反回報一項即可。
 
 ## 介面約定（測試依此撰寫）
 - `src/rules.js` 新增 `validateCancel({ staffId, order, item, now })` → `{ ok }` 或 `{ ok:false, code, message }`
 - `POST /api/orders/:id/cancel`，body `{ staff }`
   - 200 `{ order, item }`（item 為更新後的菜單狀態）
-  - 400 `BAD_REQUEST`（缺 staff）／404 `ORDER_NOT_FOUND`／403 `NOT_OWNER`／409 `ALREADY_CANCELLED`／409 `DEADLINE_PASSED`
+  - 400 `BAD_REQUEST`（缺 staff）／404 `ORDER_NOT_FOUND`／403 `NOT_OWNER`／409 `ALREADY_CANCELLED`／409 `DEADLINE_PASSED`／409 `NOT_CANCELLABLE`（狀態非已訂）
 - `GET /api/orders?staff=` → 該員工的訂單（含 `itemName`、`date`、`meal`、`price`、`status`、`deadline`、`cancellable`），依供餐日排序；不帶 staff 回空陣列
 - `GET /api/menu` 的品項多一個 `orderId`（`ordered` 為 true 時為該訂單編號，否則 null）
 - 前端元素：
@@ -49,6 +50,7 @@ US-1（訂餐）已完成並 commit。依需求清單順序進行 US-2：同仁�
 | R12 | 下拉選單員工與訂單員工不同（截止前） | `NOT_OWNER` |
 | R13 | 訂單已是「已取消」 | `ALREADY_CANCELLED` |
 | R14 | 「已取餐」的過去訂單 | 被拒（`DEADLINE_PASSED`） |
+| R15 | 本人「已取餐」／「未取餐」，時間在截止前 | `NOT_CANCELLABLE` |
 
 ### API 測試 `tests/cancel.test.js`（新檔）
 | # | 情境 | 預期 |
@@ -61,6 +63,7 @@ US-1（訂餐）已完成並 commit。依需求清單順序進行 US-2：同仁�
 | A17 | 訂單不存在／缺 staff／重複取消 | 404 `ORDER_NOT_FOUND`／400／409 `ALREADY_CANCELLED` |
 | A18 | quota=1 測試資料：S001 訂滿後取消 | 剩餘 0 → 1、`full` 變 false，S002 可訂 |
 | A19 | `GET /api/orders?staff=S033` | 只含 S033 的單，欄位齊全，`cancellable` 依截止時間；`GET /api/menu?staff=S033` 的 M1209A `orderId` 為 O034 |
+| A20 | 模擬時間 12-01 10:00：S037 取消種子 O002（已取餐）、S044 取消 O008（未取餐） | 409 `NOT_CANCELLABLE`，狀態不變；我的訂單 `cancellable` 為 false |
 
 ### E2E `e2e/cancel.spec.js`（新檔）
 | # | 情境 | 預期 |
