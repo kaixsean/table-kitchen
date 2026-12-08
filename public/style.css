@@ -62,3 +62,27 @@ main { padding: 12px 24px 48px; }
 .status-已取消 { color: var(--muted); text-decoration: line-through; }
 .cancel-btn { color: var(--err); border-color: var(--err); background: #fff; }
 .cancel-btn:disabled { color: #8c959f; border-color: #d0d7de; }
+
+/* US-3 廚房備餐單 */
+.kitchen-title { font-weight: normal; color: var(--muted); margin-left: 8px; }
+#prep { display: grid; gap: 16px; }
+.prep-meal { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+.prep-meal h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.prep-meal h3 { margin: 12px 0 6px; font-size: .95rem; color: var(--muted); }
+.prep-meal h4 { margin: 8px 0 4px; font-size: .95rem; }
+.meal-headcount { margin-left: 12px; font-size: .9rem; font-weight: normal; color: var(--muted); }
+.prep-meal table { border-collapse: collapse; min-width: 320px; }
+.prep-meal th, .prep-meal td { text-align: left; padding: 4px 10px; border-bottom: 1px solid #eaeef2; }
+.prep-items .item-count, .prep-items .meal-total { text-align: right; font-variant-numeric: tabular-nums; }
+.prep-items tfoot th { border-top: 2px solid var(--line); }
+.prep-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px 16px; }
+.no-meal { color: var(--muted); }
+
+@media print {
+  .no-print, #message { display: none !important; }
+  header { position: static; border: none; padding: 0 0 8px; }
+  body { background: #fff; }
+  main { padding: 0; }
+  .prep-meal { border: none; padding: 0; break-inside: avoid-page; }
+  .prep-unit { break-inside: avoid; }
+}

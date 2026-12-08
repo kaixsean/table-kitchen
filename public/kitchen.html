@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>廚房備餐單</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="kitchen">
+  <header>
+    <h1>廚房備餐單 <span id="kitchen-title" class="kitchen-title"></span></h1>
+    <div class="controls no-print">
+      <label>供餐日期
+        <input id="kitchen-date" type="date">
+      </label>
+      <button id="print-btn" type="button">列印備餐單</button>
+      <a href="/">回訂餐頁</a>
+    </div>
+  </header>
+
+  <p id="message" role="status" aria-live="polite" hidden></p>
+
+  <main id="prep"></main>
+
+  <script type="module" src="kitchen.js"></script>
+</body>
+</html>

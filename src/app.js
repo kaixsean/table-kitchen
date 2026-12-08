@@ -1,6 +1,7 @@
 import express from 'express';
 import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, findOrderOf, validateOrder, validateCancel } from './rules.js';
 import { isValidTime } from './clock.js';
+import { buildPrepList, isValidDate } from './kitchen.js';
 
 const PUBLIC_DIR = new URL('../public/', import.meta.url).pathname;
 
@@ -123,6 +124,15 @@ export function createApp({ store, clock }) {
     }
     order.status = STATUS.CANCELLED;
     res.json({ order, item: menuView(item, staffId, now) });
+  });
+
+  // US-3 廚房備餐單：?date=YYYY-MM-DD
+  app.get('/api/kitchen', (req, res) => {
+    const date = req.query.date;
+    if (!isValidDate(date)) {
+      return fail(res, 400, 'INVALID_DATE', '日期格式應為 YYYY-MM-DD');
+    }
+    res.json(buildPrepList({ date, menu: store.menu, staff: store.staff, orders: store.orders }));
   });
 
   app.get('/api/clock', (req, res) => {
