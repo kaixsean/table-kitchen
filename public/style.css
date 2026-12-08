@@ -115,3 +115,15 @@ main { padding: 12px 24px 48px; }
 .settlement-table th, .settlement-table td { padding: 6px 12px; border-bottom: 1px solid #eaeef2; text-align: left; }
 .settlement-table .count, .settlement-table .amount { text-align: right; font-variant-numeric: tabular-nums; }
 .settlement-table tfoot th { border-top: 2px solid var(--line); }
+
+/* US-6 種子資料檢查：異常（紅）與警示（黃）明顯區分 */
+.issue-summary { font-weight: 600; margin: 12px 0 4px; }
+.issue-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.issue { display: grid; grid-template-columns: 8em 7em 1fr; gap: 4px 12px; align-items: center; padding: 10px 14px; border-radius: 8px; border: 1px solid; border-left-width: 6px; }
+.issue.excluded { background: #ffebe9; border-color: var(--err); color: #82071e; }
+.issue.warning { background: #fff8c5; border-color: #d4a72c; color: #7d4e00; }
+.issue-badge { font-weight: 700; padding: 2px 8px; border-radius: 10px; text-align: center; color: #fff; }
+.issue.excluded .issue-badge { background: var(--err); }
+.issue.warning .issue-badge { background: #9a6700; }
+.issue-label { font-weight: 600; }
+.issue-effect { grid-column: 3; font-size: .9rem; }

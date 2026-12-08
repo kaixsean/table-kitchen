@@ -223,6 +223,12 @@ export function createApp({ store, clock }) {
     res.json({ now: clock.now(), simulated: clock.isSimulated() });
   });
 
+  // US-6 種子資料問題清單：僅限管理員
+  app.get('/api/admin/issues', (req, res) => {
+    if (req.query.role !== 'admin') return fail(res, 403, 'FORBIDDEN', '僅限管理員操作');
+    res.json({ issues: store.issues, excluded: store.excluded });
+  });
+
   // 訂單還原成種子資料（展示用）
   app.post('/api/admin/reset', (req, res) => {
     store.reset();

@@ -1,7 +1,8 @@
 // US-1 訂餐規則（純函式）
 export const STATUS = { ORDERED: '已訂', PICKED_UP: '已取餐', NOT_PICKED_UP: '未取餐', CANCELLED: '已取消' };
 
-const isActive = (order) => order.status !== STATUS.CANCELLED;
+// 有效訂單：非已取消，且不是種子異常單（US-6）
+const isActive = (order) => order.status !== STATUS.CANCELLED && !order.anomaly;
 
 // 截止點：供餐日前一「日曆天」16:00:00
 export function deadlineOf(item) {

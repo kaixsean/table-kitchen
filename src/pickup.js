@@ -30,7 +30,7 @@ export function markNoShows({ orders, menu, now }) {
   const menuById = new Map(menu.map((m) => [m.id, m]));
   let changed = 0;
   for (const o of orders) {
-    if (o.status !== STATUS.ORDERED) continue;
+    if (o.status !== STATUS.ORDERED || o.anomaly) continue;
     const item = menuById.get(o.item);
     if (item && isOverdue(item, now)) {
       o.status = STATUS.NOT_PICKED_UP;
@@ -57,7 +57,7 @@ export function findPickup({ staffId, orders, menu, now }) {
   const today = now.slice(0, 10);
   const menuById = new Map(menu.map((m) => [m.id, m]));
   const mine = orders
-    .filter((o) => o.staff === staffId && o.status !== STATUS.CANCELLED && menuById.has(o.item))
+    .filter((o) => o.staff === staffId && o.status !== STATUS.CANCELLED && !o.anomaly && menuById.has(o.item)) // 異常單不可取餐（US-6）
     .map((o) => ({ order: o, item: menuById.get(o.item) }));
 
   if (meal !== null) {
@@ -117,7 +117,7 @@ export function todayOrders({ orders, menu, staff, now }) {
   const menuById = new Map(menu.map((m) => [m.id, m]));
   const staffById = new Map(staff.map((s) => [s.id, s]));
   return orders
-    .filter((o) => o.status !== STATUS.CANCELLED && menuById.get(o.item)?.date === today)
+    .filter((o) => o.status !== STATUS.CANCELLED && !o.anomaly && menuById.get(o.item)?.date === today)
     .map((o) => {
       const item = menuById.get(o.item);
       const person = staffById.get(o.staff);

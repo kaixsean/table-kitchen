@@ -9,7 +9,7 @@ export function buildSettlement({ from, to, menu, staff, orders, subsidy = {} })
   const byStaff = new Map();
 
   for (const o of orders) {
-    if (o.status === STATUS.CANCELLED) continue;
+    if (o.status === STATUS.CANCELLED || o.anomaly) continue; // 異常單不扣款（US-6）
     const item = menuById.get(o.item);
     if (!item || item.date < from || item.date > to) continue;
     const person = staffById.get(o.staff);

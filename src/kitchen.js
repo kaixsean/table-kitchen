@@ -14,13 +14,13 @@ export function isValidDate(value) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
 }
 
-// 員工不存在的種子異常單（US-6 再排除）先歸到這個單位，避免備餐單出錯
+// 員工不存在的單已在 US-6 排除；未經種子檢查的資料仍歸到這個單位，避免備餐單出錯
 const UNKNOWN = '（查無員工）';
 
 // 某日的備餐單：午餐、晚餐分開，各品項份數（含 0）與依單位分組的名單；排除已取消
 export function buildPrepList({ date, menu, staff, orders }) {
   const staffById = new Map(staff.map((s) => [s.id, s]));
-  const active = orders.filter((o) => o.status !== STATUS.CANCELLED);
+  const active = orders.filter((o) => o.status !== STATUS.CANCELLED && !o.anomaly); // 異常單不列入備餐（US-6）
 
   const meals = MEALS.map((meal) => {
     const items = menu.filter((m) => m.date === date && m.meal === meal);
