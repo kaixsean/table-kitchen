@@ -1,10 +1,10 @@
-// US-2 取消訂單：規則（R10–R14）與 API（A12–A19），情境見 docs/US-2-測試情境.md
+// US-2 取消訂單：規則（R10–R15）與 API（A12–A20），情境見 docs/US-2-測試情境.md
 //
 // 介面約定：
 //   validateCancel({ staffId, order, item, now }) → { ok: true } 或 { ok: false, code, message }
 //   POST /api/orders/:id/cancel  body { staff }
 //     200 { order, item }；400 BAD_REQUEST；404 ORDER_NOT_FOUND；403 NOT_OWNER；
-//     409 ALREADY_CANCELLED；409 DEADLINE_PASSED
+//     409 ALREADY_CANCELLED；409 DEADLINE_PASSED；409 NOT_CANCELLABLE（狀態非已訂）
 //   GET /api/orders?staff=  該員工的訂單，含 itemName、date、meal、price、status、deadline、cancellable
 //   GET /api/menu 的品項多 orderId（本人訂的那項為訂單編號，否則 null）
 import { describe, it, expect } from 'vitest';
@@ -61,6 +61,12 @@ describe('取消規則 validateCancel', () => {
     const picked = { id: 'O009', staff: 'S047', item: 'M1201C', ordered_at: '2026-11-30 09:47', status: '已取餐' };
     const r = rules.validateCancel({ staffId: 'S047', order: picked, item: past, now: '2026-12-08 10:00:00' });
     expect(r).toMatchObject({ ok: false, code: 'DEADLINE_PASSED' });
+  });
+
+  it.each(['已取餐', '未取餐'])('R15 狀態為%s，截止前也不可取消', (status) => {
+    const r = rules.validateCancel({ staffId: 'S001', order: { ...mine, status }, item, now: '2026-12-08 10:00:00' });
+    expect(r).toMatchObject({ ok: false, code: 'NOT_CANCELLABLE' });
+    expect(r.message).toMatch(/已訂/);
   });
 });
 
@@ -234,5 +240,22 @@ describe('A19 我的訂單與 orderId', () => {
     expect((await menuItem(app, 'M1209A', 'S033')).orderId).toBe('O034');
     expect((await menuItem(app, 'M1209B', 'S033')).orderId).toBeNull();
     expect((await menuItem(app, 'M1209A', 'S001')).orderId).toBeNull();
+  });
+});
+
+describe('A20 只有已訂可取消', () => {
+  it.each([
+    ['O002', 'S037', '已取餐'],
+    ['O008', 'S044', '未取餐'],
+  ])('截止前取消種子 %s（%s，%s）被拒，狀態不變', async (id, staff, status) => {
+    const { app, store } = setup('2026-12-01 10:00:00');
+
+    const res = await cancel(app, id, staff);
+
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('NOT_CANCELLABLE');
+    expect(statusOf(store, id)).toBe(status);
+    const list = (await request(app).get('/api/orders').query({ staff })).body;
+    expect(list.find((o) => o.id === id)).toMatchObject({ status, cancellable: false });
   });
 });
