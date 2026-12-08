@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import { checkSeed } from '../src/seedcheck.js';
 import { remainingOf, findDuplicate } from '../src/rules.js';
+import { markNoShows } from '../src/pickup.js';
 import { createApp } from '../src/app.js';
 import { createStore, loadSeed } from '../src/store.js';
 import { createClock } from '../src/clock.js';
@@ -86,6 +87,39 @@ describe('種子檢查 checkSeed', () => {
     const result = checkSeed(data);
     expect(result.excluded).toEqual(['O002']);
     expect(byType(result.issues, 'OVER_QUOTA')).toEqual([]);
+  });
+
+  it('C7 員工與品項皆不存在：列 2 個問題，只排除 1 筆', () => {
+    const data = { menu: [], staff: [], orders: [order('O001', 'SX', 'MX', '2026-12-18 09:00:00')] };
+    const { issues, excluded } = checkSeed(data);
+    expect(issues.map((i) => i.type)).toEqual(['STAFF_NOT_FOUND', 'ITEM_NOT_FOUND']);
+    expect(excluded).toEqual(['O001']);
+  });
+
+  it('C8 ordered_at 相同時以編號小者為首筆；已取餐、未取餐也算重複', () => {
+    const data = {
+      menu: [menuItem('X1'), menuItem('X2', '2026-12-21')],
+      staff: [person('S001')],
+      orders: [
+        order('O002', 'S001', 'X1', '2026-12-18 09:00:00'),
+        order('O001', 'S001', 'X1', '2026-12-18 09:00:00'),
+        order('O003', 'S001', 'X2', '2026-12-18 08:00:00', '已取餐'),
+        order('O004', 'S001', 'X2', '2026-12-18 09:00:00', '未取餐'),
+      ],
+    };
+    const { issues, excluded } = checkSeed(data);
+    expect(excluded).toEqual(['O002', 'O004']);
+    expect(byType(issues, 'DUPLICATE').map((i) => [i.order, i.first])).toEqual([['O002', 'O001'], ['O004', 'O003']]);
+  });
+
+  it('C9 異常單逾時不標記未取餐', () => {
+    const menu = [menuItem('X1', '2026-12-20', '午餐')];
+    const orders = [
+      order('O001', 'S001', 'X1', '2026-12-18 09:00:00'),
+      { ...order('O002', 'S002', 'X1', '2026-12-18 09:10:00'), anomaly: true },
+    ];
+    expect(markNoShows({ orders, menu, now: '2026-12-20 14:00:01' })).toBe(1);
+    expect(orders.map((o) => o.status)).toEqual(['未取餐', '已訂']);
   });
 
   it('C6 anomaly 的訂單不算名額、不算重複', () => {
