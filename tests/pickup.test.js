@@ -1,4 +1,4 @@
-// US-4 取餐登記：規則（P1–P3）與 API（A27–A38），情境見 docs/US-4-測試情境.md
+// US-4 取餐登記：規則（P1–P3）與 API（A27–A39），情境見 docs/US-4-測試情境.md
 //
 // 介面約定：
 //   mealAt(now) → '午餐' | '晚餐' | null
@@ -6,7 +6,7 @@
 //   markNoShows({ orders, menu, now }) → 被改成「未取餐」的訂單數
 //   POST /api/pickup  body { staff }
 //     200 { order, staff: { id, name, unit }, item: { id, name, veg }, meal, date }
-//     400 BAD_REQUEST；404 STAFF_NOT_FOUND；409 OUTSIDE_HOURS／ALREADY_PICKED_UP／OVERDUE／DATE_MISMATCH／NOT_ORDERED
+//     400 BAD_REQUEST；404 STAFF_NOT_FOUND；409 OUTSIDE_HOURS／ALREADY_PICKED_UP／OVERDUE／WRONG_MEAL／DATE_MISMATCH／NOT_ORDERED
 //   GET /api/pickup → { now, date, meal, orders: [{ id, staff, name, unit, item, itemName, meal, status }] }
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
@@ -157,6 +157,20 @@ describe('A29–A32 拒絕', () => {
     expect(res.body.code).toBe('OVERDUE');
     expect(res.body.message).toMatch(/逾時/);
     expect(statusOf(store, 'O031')).toBe('未取餐');
+  });
+});
+
+describe('A39 餐別不符', () => {
+  it('12-08 12:00 S044 只訂了今天晚餐：提示餐別錯誤與正確時段', async () => {
+    const { app, store } = setup('2026-12-08 12:00:00');
+    const res = await pickup(app, 'S044');
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('WRONG_MEAL');
+    expect(res.body.message).toMatch(/晚餐/);
+    expect(res.body.message).toMatch(/素咖哩飯/);
+    expect(res.body.message).toMatch(/17:00/);
+    expect(res.body.message).not.toMatch(/日期不符/);
+    expect(statusOf(store, 'O037')).toBe('已訂');
   });
 });
 

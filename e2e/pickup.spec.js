@@ -1,4 +1,4 @@
-// US-4 取餐登記 E2E（E25–E31），情境見 docs/US-4-測試情境.md
+// US-4 取餐登記 E2E（E25–E32），情境見 docs/US-4-測試情境.md
 //
 // 頁面元素約定（/pickup.html）：
 //   #current-meal        目前時段：午餐／晚餐／非取餐時段
@@ -110,4 +110,15 @@ test('E31 依現在時間顯示目前時段', async ({ page, request }) => {
   await resetAt(request, '2026-12-08 18:00:00');
   await page.goto('/pickup.html');
   await expect(page.locator('#current-meal')).toHaveText('晚餐');
+});
+
+test('E32 只訂了今天另一餐：提示餐別不符與正確時段', async ({ page, request }) => {
+  await resetAt(request, '2026-12-08 12:00:00');
+  await page.goto('/pickup.html');
+
+  await register(page, 'S044');
+
+  await expect(dialog(page)).toHaveAttribute('data-type', 'error');
+  await expect(dialog(page).locator('.pickup-message')).toContainText('晚餐');
+  await expect(dialog(page).locator('.pickup-message')).toContainText('17:00');
 });
