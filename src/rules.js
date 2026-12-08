@@ -26,6 +26,11 @@ export function hasOrdered(staffId, item, orders) {
   return orders.some((o) => o.staff === staffId && o.item === item.id && isActive(o));
 }
 
+// 該員工訂這個品項的有效訂單（已取消不算），找不到回傳 null
+export function findOrderOf(staffId, item, orders) {
+  return orders.find((o) => o.staff === staffId && o.item === item.id && isActive(o)) ?? null;
+}
+
 // 該員工同日同餐的有效訂單（已取消不算），找不到回傳 null
 export function findDuplicate(staffId, item, orders, menu) {
   const menuById = new Map(menu.map((m) => [m.id, m]));
@@ -54,6 +59,23 @@ export function validateOrder({ staffId, item, orders, menu, now }) {
     return {
       ok: false, code: 'DUPLICATE',
       message: `您已訂購 ${shortDate(item.date)} ${item.meal}，同日同餐不可重複訂購`,
+    };
+  }
+  return { ok: true };
+}
+
+// US-2 取消規則；檢查順序：身分不符 → 已取消 → 逾期，同時違反時只回報第一項
+export function validateCancel({ staffId, order, item, now }) {
+  if (order.staff !== staffId) {
+    return { ok: false, code: 'NOT_OWNER', message: '只能取消自己的訂單' };
+  }
+  if (order.status === STATUS.CANCELLED) {
+    return { ok: false, code: 'ALREADY_CANCELLED', message: '此訂單已經取消' };
+  }
+  if (isExpired(item, now)) {
+    return {
+      ok: false, code: 'DEADLINE_PASSED',
+      message: `已過取消截止時間（${shortTime(deadlineOf(item))}），無法取消「${item.name}」`,
     };
   }
   return { ok: true };

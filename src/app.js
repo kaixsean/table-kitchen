@@ -1,5 +1,5 @@
 import express from 'express';
-import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, hasOrdered, validateOrder } from './rules.js';
+import { STATUS, deadlineOf, isExpired, remainingOf, findDuplicate, findOrderOf, validateOrder, validateCancel } from './rules.js';
 import { isValidTime } from './clock.js';
 
 const PUBLIC_DIR = new URL('../public/', import.meta.url).pathname;
@@ -21,6 +21,7 @@ export function createApp({ store, clock }) {
 
   function menuView(item, staffId, now) {
     const remaining = remainingOf(item, store.orders);
+    const orderId = staffId ? (findOrderOf(staffId, item, store.orders)?.id ?? null) : null;
     return {
       ...item,
       remaining,
@@ -28,7 +29,8 @@ export function createApp({ store, clock }) {
       expired: isExpired(item, now),
       full: remaining === 0,
       alreadyOrdered: staffId ? findDuplicate(staffId, item, store.orders, store.menu) !== null : false,
-      ordered: staffId ? hasOrdered(staffId, item, store.orders) : false,
+      ordered: orderId !== null,
+      orderId,
     };
   }
 
@@ -64,6 +66,63 @@ export function createApp({ store, clock }) {
     const order = { id: nextOrderId(store.orders), staff: staffId, item: itemId, ordered_at: now, status: STATUS.ORDERED };
     store.orders.push(order);
     res.status(201).json({ order, item: menuView(item, staffId, now) });
+  });
+
+  const MEAL_ORDER = { 午餐: 0, 晚餐: 1 };
+
+  function orderView(order, now) {
+    const item = store.menu.find((m) => m.id === order.item);
+    if (!item) {
+      // 品項不存在的異常單（US-6 再處理），只顯示、不可取消
+      return { ...order, itemName: '（品項不存在）', date: '', meal: '', price: null, deadline: null, cancellable: false };
+    }
+    return {
+      ...order,
+      itemName: item.name,
+      date: item.date,
+      meal: item.meal,
+      price: item.price,
+      deadline: deadlineOf(item),
+      cancellable: validateCancel({ staffId: order.staff, order, item, now }).ok,
+    };
+  }
+
+  // 該員工的訂單（我的訂單），依供餐日、餐別、訂購時間排序
+  app.get('/api/orders', (req, res) => {
+    const staffId = typeof req.query.staff === 'string' ? req.query.staff : '';
+    if (!staffId) return res.json([]);
+    const now = clock.now();
+    const list = store.orders
+      .filter((o) => o.staff === staffId)
+      .map((o) => orderView(o, now))
+      .sort((a, b) => a.date.localeCompare(b.date)
+        || (MEAL_ORDER[a.meal] ?? 9) - (MEAL_ORDER[b.meal] ?? 9)
+        || a.ordered_at.localeCompare(b.ordered_at));
+    res.json(list);
+  });
+
+  // US-2 取消訂單：body { staff } 為下拉選單目前選定的員工
+  app.post('/api/orders/:id/cancel', (req, res) => {
+    const staffId = req.body?.staff;
+    if (typeof staffId !== 'string' || !staffId) {
+      return fail(res, 400, 'BAD_REQUEST', '請先選擇員工');
+    }
+    const order = store.orders.find((o) => o.id === req.params.id);
+    if (!order) {
+      return fail(res, 404, 'ORDER_NOT_FOUND', `找不到訂單 ${req.params.id}`);
+    }
+    const item = store.menu.find((m) => m.id === order.item);
+    if (!item) {
+      return fail(res, 409, 'ITEM_NOT_FOUND', '此訂單的品項不存在，無法取消');
+    }
+
+    const now = clock.now();
+    const result = validateCancel({ staffId, order, item, now });
+    if (!result.ok) {
+      return fail(res, result.code === 'NOT_OWNER' ? 403 : 409, result.code, result.message);
+    }
+    order.status = STATUS.CANCELLED;
+    res.json({ order, item: menuView(item, staffId, now) });
   });
 
   app.get('/api/clock', (req, res) => {
