@@ -43,7 +43,7 @@ export function markNoShows({ orders, menu, now }) {
 const shortDate = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 const byWhen = (a, b) => a.item.date.localeCompare(b.item.date) || MEAL_ORDER[a.item.meal] - MEAL_ORDER[b.item.meal];
 
-// 找出要登記的訂單；檢查順序：非時段 → 已取過 → 逾時 → 日期不符 → 查無今日
+// 找出要登記的訂單；檢查順序：非時段 → 已取過 → 逾時 → 餐別不符 → 日期不符 → 查無今日
 // 呼叫前應先執行 markNoShows
 export function findPickup({ staffId, orders, menu, now }) {
   const meal = mealAt(now);
@@ -72,9 +72,21 @@ export function findPickup({ staffId, orders, menu, now }) {
     return { ok: false, code: 'OVERDUE', message: `今天${missed.item.meal}已逾時（${end} 截止），「${missed.item.name}」已標記為未取餐` };
   }
 
-  const other = mine.filter(({ order }) => order.status === STATUS.ORDERED).sort(byWhen);
+  // 日期相同但餐別不符：提示訂的餐別與正確的取餐時段（12-08 決策）
+  const otherMeal = mine.find(({ order, item }) => order.status === STATUS.ORDERED && item.date === today && item.meal !== meal);
+  if (otherMeal) {
+    const w = WINDOWS[otherMeal.item.meal];
+    const hours = w ? `，請於 ${w.start.slice(0, 5)}–${w.end.slice(0, 5)} 來取` : '';
+    return {
+      ok: false, code: 'WRONG_MEAL',
+      message: `餐別不符：您訂的是今天${otherMeal.item.meal}「${otherMeal.item.name}」${hours}`,
+    };
+  }
+
+  // 日期不符：只看其他日期的訂單
+  const other = mine.filter(({ order, item }) => order.status === STATUS.ORDERED && item.date !== today).sort(byWhen);
   if (other.length > 0) {
-    const next = other.find(({ item }) => `${item.date}` >= today) ?? other[other.length - 1];
+    const next = other.find(({ item }) => item.date > today) ?? other[other.length - 1];
     return {
       ok: false, code: 'DATE_MISMATCH',
       message: `日期不符：您的訂單是 ${shortDate(next.item.date)} ${next.item.meal}「${next.item.name}」，現在無法登記`,
