@@ -1,0 +1,632 @@
+[
+ {
+  "id": "M1201A",
+  "date": "2026-12-01",
+  "meal": "午餐",
+  "name": "豬排飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1201B",
+  "date": "2026-12-01",
+  "meal": "午餐",
+  "name": "鯖魚便當",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1201C",
+  "date": "2026-12-01",
+  "meal": "午餐",
+  "name": "香菇素燥飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1201D",
+  "date": "2026-12-01",
+  "meal": "晚餐",
+  "name": "肉燥飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1201E",
+  "date": "2026-12-01",
+  "meal": "晚餐",
+  "name": "素炒麵",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1202A",
+  "date": "2026-12-02",
+  "meal": "午餐",
+  "name": "鹽烤鮭魚飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1202B",
+  "date": "2026-12-02",
+  "meal": "午餐",
+  "name": "豬排飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1202C",
+  "date": "2026-12-02",
+  "meal": "午餐",
+  "name": "素炒麵",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1202D",
+  "date": "2026-12-02",
+  "meal": "晚餐",
+  "name": "肉燥飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1202E",
+  "date": "2026-12-02",
+  "meal": "晚餐",
+  "name": "素炒麵",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1203A",
+  "date": "2026-12-03",
+  "meal": "午餐",
+  "name": "鹽烤鮭魚飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1203B",
+  "date": "2026-12-03",
+  "meal": "午餐",
+  "name": "咖哩雞飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1203C",
+  "date": "2026-12-03",
+  "meal": "午餐",
+  "name": "什錦素便當",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1203D",
+  "date": "2026-12-03",
+  "meal": "晚餐",
+  "name": "炒飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1203E",
+  "date": "2026-12-03",
+  "meal": "晚餐",
+  "name": "素炒麵",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1204A",
+  "date": "2026-12-04",
+  "meal": "午餐",
+  "name": "三杯雞飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1204B",
+  "date": "2026-12-04",
+  "meal": "午餐",
+  "name": "照燒豬飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1204C",
+  "date": "2026-12-04",
+  "meal": "午餐",
+  "name": "素咖哩飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1204D",
+  "date": "2026-12-04",
+  "meal": "晚餐",
+  "name": "肉燥飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1204E",
+  "date": "2026-12-04",
+  "meal": "晚餐",
+  "name": "香菇素燥飯",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1207A",
+  "date": "2026-12-07",
+  "meal": "午餐",
+  "name": "咖哩雞飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1207B",
+  "date": "2026-12-07",
+  "meal": "午餐",
+  "name": "豬排飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1207C",
+  "date": "2026-12-07",
+  "meal": "午餐",
+  "name": "香菇素燥飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1207D",
+  "date": "2026-12-07",
+  "meal": "晚餐",
+  "name": "餛飩麵",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1207E",
+  "date": "2026-12-07",
+  "meal": "晚餐",
+  "name": "香菇素燥飯",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1208A",
+  "date": "2026-12-08",
+  "meal": "午餐",
+  "name": "三杯雞飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1208B",
+  "date": "2026-12-08",
+  "meal": "午餐",
+  "name": "鹽烤鮭魚飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1208C",
+  "date": "2026-12-08",
+  "meal": "午餐",
+  "name": "素三杯飯",
+  "veg": true,
+  "price": 70,
+  "quota": 3
+ },
+ {
+  "id": "M1208D",
+  "date": "2026-12-08",
+  "meal": "晚餐",
+  "name": "炒飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1208E",
+  "date": "2026-12-08",
+  "meal": "晚餐",
+  "name": "素咖哩飯",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1209A",
+  "date": "2026-12-09",
+  "meal": "午餐",
+  "name": "滷雞腿飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1209B",
+  "date": "2026-12-09",
+  "meal": "午餐",
+  "name": "咖哩雞飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1209C",
+  "date": "2026-12-09",
+  "meal": "午餐",
+  "name": "香菇素燥飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1209D",
+  "date": "2026-12-09",
+  "meal": "晚餐",
+  "name": "雞絲湯麵",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1209E",
+  "date": "2026-12-09",
+  "meal": "晚餐",
+  "name": "素炒麵",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1210A",
+  "date": "2026-12-10",
+  "meal": "午餐",
+  "name": "宮保雞丁飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1210B",
+  "date": "2026-12-10",
+  "meal": "午餐",
+  "name": "鹽烤鮭魚飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1210C",
+  "date": "2026-12-10",
+  "meal": "午餐",
+  "name": "素咖哩飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1210D",
+  "date": "2026-12-10",
+  "meal": "晚餐",
+  "name": "炒飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1210E",
+  "date": "2026-12-10",
+  "meal": "晚餐",
+  "name": "什錦素便當",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1211A",
+  "date": "2026-12-11",
+  "meal": "午餐",
+  "name": "排骨飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1211B",
+  "date": "2026-12-11",
+  "meal": "午餐",
+  "name": "咖哩雞飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1211C",
+  "date": "2026-12-11",
+  "meal": "午餐",
+  "name": "素咖哩飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1211D",
+  "date": "2026-12-11",
+  "meal": "晚餐",
+  "name": "炒飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1211E",
+  "date": "2026-12-11",
+  "meal": "晚餐",
+  "name": "什錦素便當",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1214A",
+  "date": "2026-12-14",
+  "meal": "午餐",
+  "name": "鯖魚便當",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1214B",
+  "date": "2026-12-14",
+  "meal": "午餐",
+  "name": "豬排飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1214C",
+  "date": "2026-12-14",
+  "meal": "午餐",
+  "name": "素咖哩飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1214D",
+  "date": "2026-12-14",
+  "meal": "晚餐",
+  "name": "肉燥飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1214E",
+  "date": "2026-12-14",
+  "meal": "晚餐",
+  "name": "素三杯飯",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1215A",
+  "date": "2026-12-15",
+  "meal": "午餐",
+  "name": "鯖魚便當",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1215B",
+  "date": "2026-12-15",
+  "meal": "午餐",
+  "name": "滷雞腿飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1215C",
+  "date": "2026-12-15",
+  "meal": "午餐",
+  "name": "素咖哩飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1215D",
+  "date": "2026-12-15",
+  "meal": "晚餐",
+  "name": "炒飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1215E",
+  "date": "2026-12-15",
+  "meal": "晚餐",
+  "name": "素炒麵",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1216A",
+  "date": "2026-12-16",
+  "meal": "午餐",
+  "name": "瓜仔肉飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1216B",
+  "date": "2026-12-16",
+  "meal": "午餐",
+  "name": "鯖魚便當",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1216C",
+  "date": "2026-12-16",
+  "meal": "午餐",
+  "name": "素三杯飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1216D",
+  "date": "2026-12-16",
+  "meal": "晚餐",
+  "name": "雞絲湯麵",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1216E",
+  "date": "2026-12-16",
+  "meal": "晚餐",
+  "name": "素三杯飯",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1217A",
+  "date": "2026-12-17",
+  "meal": "午餐",
+  "name": "排骨飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1217B",
+  "date": "2026-12-17",
+  "meal": "午餐",
+  "name": "宮保雞丁飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1217C",
+  "date": "2026-12-17",
+  "meal": "午餐",
+  "name": "素三杯飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1217D",
+  "date": "2026-12-17",
+  "meal": "晚餐",
+  "name": "牛肉麵",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1217E",
+  "date": "2026-12-17",
+  "meal": "晚餐",
+  "name": "香菇素燥飯",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ },
+ {
+  "id": "M1218A",
+  "date": "2026-12-18",
+  "meal": "午餐",
+  "name": "排骨飯",
+  "veg": false,
+  "price": 80,
+  "quota": 40
+ },
+ {
+  "id": "M1218B",
+  "date": "2026-12-18",
+  "meal": "午餐",
+  "name": "豬排飯",
+  "veg": false,
+  "price": 85,
+  "quota": 30
+ },
+ {
+  "id": "M1218C",
+  "date": "2026-12-18",
+  "meal": "午餐",
+  "name": "素咖哩飯",
+  "veg": true,
+  "price": 70,
+  "quota": 20
+ },
+ {
+  "id": "M1218D",
+  "date": "2026-12-18",
+  "meal": "晚餐",
+  "name": "炒飯",
+  "veg": false,
+  "price": 75,
+  "quota": 15
+ },
+ {
+  "id": "M1218E",
+  "date": "2026-12-18",
+  "meal": "晚餐",
+  "name": "素炒麵",
+  "veg": true,
+  "price": 65,
+  "quota": 10
+ }
+]
