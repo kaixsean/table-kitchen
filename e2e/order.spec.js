@@ -1,9 +1,9 @@
-// US-1 前端 E2E（E1–E8），情境見 docs/US-1-測試情境.md
+// US-1 前端 E2E（E1–E10），情境見 docs/US-1-測試情境.md
 //
 // 頁面元素約定：
 //   #staff                員工下拉選單（value 為員工編號）
 //   #sim-time, #apply-time 模擬現在時間的輸入欄與套用按鈕（格式 YYYY-MM-DD HH:mm:ss）
-//   [data-item="<品項 id>"] 品項卡片，內含：
+//   [data-item="<品項 id>"] 品項卡片；目前員工實際訂購的那張卡片帶有 class "ordered"，外觀與其他卡片不同。內含：
 //       .remaining        剩餘份數（純數字）
 //       .order-btn        訂購按鈕，不可訂時為 disabled
 //       .status           不可訂的原因：已訂購（自己訂的那項）／已截止／額滿／本餐已訂（同餐其他品項）
@@ -143,4 +143,37 @@ test('E9 過了截止時間，自己訂的那項仍標示「已訂購」，其�
 
   await expect(card(page, 'M1209A').locator('.status')).toHaveText('已訂購');
   await expect(card(page, 'M1209B').locator('.status')).toHaveText('已截止');
+});
+
+test('E10 自己訂購的品項卡片以不同外觀顯示，其他卡片與其他同仁不受影響', async ({ page, request }) => {
+  await resetAt(request, '2026-12-08 10:00:00');
+  await openAs(page, 'S001');
+
+  const target = card(page, 'M1209B');
+  const sameMeal = card(page, 'M1209A');
+  await expect(target).not.toHaveClass(/\bordered\b/);
+
+  // 樣式比較：背景色與邊框色
+  const look = (locator) => locator.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { background: s.backgroundColor, border: s.borderTopColor };
+  });
+  const before = await look(target);
+
+  await target.locator('.order-btn').click();
+  await expect(page.locator('#message')).toHaveAttribute('data-type', 'success');
+
+  // 訂的那張卡片換上「已訂購」外觀
+  await expect(target).toHaveClass(/\bordered\b/);
+  const after = await look(target);
+  expect(after).not.toEqual(before);
+
+  // 同餐其他品項（本餐已訂）不使用已訂購外觀
+  await expect(sameMeal).not.toHaveClass(/\bordered\b/);
+  expect(await look(sameMeal)).not.toEqual(after);
+
+  // 換另一位同仁看，同一張卡片不是已訂購外觀
+  await page.locator('#staff').selectOption('S002');
+  await expect(target.locator('.order-btn')).toBeEnabled();
+  await expect(target).not.toHaveClass(/\bordered\b/);
 });
