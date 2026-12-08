@@ -32,7 +32,7 @@
 ### 後端 – API 測試 `tests/api.test.js`（以 `createApp({data, clock})` 注入資料與時間）
 | # | 情境 | 預期 |
 |---|---|---|
-| A1 | `GET /api/menu?staff=S001` | 每項含 `remaining`、`deadline`、`expired`、`full`、`alreadyOrdered` |
+| A1 | `GET /api/menu?staff=S001` | 每項含 `remaining`、`deadline`、`expired`、`full`、`alreadyOrdered`（同餐已訂）、`ordered`（就是訂的這項） |
 | A2 | now 12-08 15:59:59，S001 訂 M1209B | 201，M1209B 剩餘 30 → 29 |
 | A3 | now 12-08 16:00:00，S001 訂 M1209B | 409 `DEADLINE_PASSED`，剩餘不變，未新增訂單 |
 | A4 | 測試資料 quota=1，第一人訂成功、第二人訂 | 第一筆 201 後剩餘 0、`full: true`；第二筆 409 `SOLD_OUT` |
@@ -50,11 +50,12 @@
 | E1 | 模擬時間 12-08 16:00:00，看 12/9 品項 | 按鈕停用，標示「已截止」 |
 | E2 | 模擬時間 12-08 15:59:59 | 12/9 品項可訂 |
 | E3 | 模擬時間 12-07 10:00，看 M1208C | 剩餘 0、按鈕停用、標示「額滿」 |
-| E4 | 選 S033，看 12/9 午餐其他品項 | 按鈕停用，標示「已訂購」 |
+| E4 | 選 S033，看 12/9 午餐 | 皆停用；M1209A 標示「已訂購」，其他品項標示「本餐已訂」 |
 | E5 | 選 S001 訂 M1209B | 顯示成功訊息，剩餘 30 → 29，同餐其他按鈕變停用 |
 | E6 | 畫面顯示可訂，但先改模擬時間過截止後再按（模擬畫面過期） | 顯示後端錯誤訊息「已過訂餐截止時間…」，畫面重新整理 |
-| E7 | M1209E 用 API 訂到剩 1，再由畫面訂走最後一份 | 剩餘顯示 0 且出現「額滿」，換人看也是額滿 |
+| E7 | M1209E 用 API 訂到剩 1，再由畫面訂走最後一份 | 剩餘顯示 0；本人標示「已訂購」，換人看標示「額滿」 |
 | E8 | 在頁面的模擬時間欄位輸入 16:00:00 並套用 | 12/9 品項變成已截止 |
+| E9 | 16:00:00 後選 S033 | M1209A 仍標示「已訂購」，其他品項標示「已截止」 |
 
 E6 用來確認：即使 UI 沒擋住，前端也會顯示後端的拒絕原因。
 
@@ -69,7 +70,7 @@ E6 用來確認：即使 UI 沒擋住，前端也會顯示後端的拒絕原因�
   - `POST /api/orders {staff, item}` → 201 或 409 `{code, message}`
   - `GET/PUT /api/clock`（設定或清除模擬時間）、`POST /api/admin/reset`
 - `src/server.js`：啟動（port 3000）
-- `public/index.html`、`public/app.js`、`public/style.css`：員工下拉選單、模擬時間欄位、依日期／餐別分組的菜單卡片（名稱、素食標示、單價、剩餘），按鈕依 `expired`／`full`／`alreadyOrdered` 停用並標示原因；訊息區顯示成功或後端錯誤，送出後重新取得菜單
+- `public/index.html`、`public/app.js`、`public/style.css`：員工下拉選單、模擬時間欄位、依日期／餐別分組的菜單卡片（名稱、素食標示、單價、剩餘），按鈕依 `ordered`／`expired`／`full`／`alreadyOrdered` 停用並依序標示「已訂購／已截止／額滿／本餐已訂」；訊息區顯示成功或後端錯誤，送出後重新取得菜單
 - `playwright.config.js`：`webServer` 啟動 `npm start`
 - 更新 `AGENT.md` 的「技術架構」與「開發指令」
 
@@ -81,5 +82,5 @@ E6 用來確認：即使 UI 沒擋住，前端也會顯示後端的拒絕原因�
 
 ## 驗證
 - `npm test`：R1–R9、A1–A11 全綠
-- `npm run test:e2e`：E1–E8 全綠
+- `npm run test:e2e`：E1–E9 全綠
 - 手動：`npm start` 開 http://localhost:3000，把模擬時間切 15:59:59／16:00:00 示範截止前後、看 M1208C 額滿、選 S033 看重複擋下
