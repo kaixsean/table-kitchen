@@ -51,13 +51,16 @@ test('E3 已額滿品項顯示剩餘 0、標示「額滿」且按鈕停用', asy
   await expect(c.locator('.order-btn')).toBeDisabled();
 });
 
-test('E4 已訂同日同餐時：訂的那項標示「已訂購」，同餐其他品項標示「本餐已訂」，皆停用', async ({ page, request }) => {
+test('E4 已訂同日同餐時：訂的那項標示「已訂購」並顯示取消按鈕，同餐其他品項標示「本餐已訂」並停用', async ({ page, request }) => {
   // 種子：S033 已訂 12/9 午餐 M1209A
   await resetAt(request, '2026-12-08 10:00:00');
   await openAs(page, 'S033');
 
-  await expect(card(page, 'M1209A').locator('.order-btn')).toBeDisabled();
+  // 先等 S033 的菜單載入完成，避免檢查到選員工前的畫面
   await expect(card(page, 'M1209A').locator('.status')).toHaveText('已訂購');
+  // US-2 起，自己訂的那項以可按的「取消」取代「訂購」
+  await expect(card(page, 'M1209A').locator('.cancel-btn')).toBeEnabled();
+  await expect(card(page, 'M1209A').locator('.order-btn')).toHaveCount(0);
   for (const id of ['M1209B', 'M1209C']) {
     await expect(card(page, id).locator('.order-btn')).toBeDisabled();
     await expect(card(page, id).locator('.status')).toHaveText('本餐已訂');
