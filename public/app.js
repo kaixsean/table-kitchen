@@ -54,7 +54,9 @@ function renderCard(item, hasStaff) {
   button.disabled = !hasStaff || reason !== '';
   button.addEventListener('click', () => placeOrder(item));
 
-  return el('article', { className: `card${reason ? ' unavailable' : ''}` }, [
+  // 自己訂的那項用「已訂購」外觀，其餘不可訂的用灰底
+  const look = item.ordered ? ' ordered' : reason ? ' unavailable' : '';
+  return el('article', { className: `card${look}` }, [
     el('div', { className: 'name', textContent: item.name }, item.veg ? el('span', { className: 'veg', textContent: '素' }) : null),
     el('div', { className: 'info' }, [
       `$${item.price}・剩餘 `,
