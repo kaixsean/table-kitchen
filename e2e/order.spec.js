@@ -6,7 +6,7 @@
 //   [data-item="<品項 id>"] 品項卡片，內含：
 //       .remaining        剩餘份數（純數字）
 //       .order-btn        訂購按鈕，不可訂時為 disabled
-//       .status           不可訂的原因：已截止／額滿／已訂同餐
+//       .status           不可訂的原因：已截止／額滿／已訂購
 //   #message              操作結果訊息，data-type 為 success 或 error
 import { test, expect } from '@playwright/test';
 
@@ -51,14 +51,14 @@ test('E3 已額滿品項顯示剩餘 0、標示「額滿」且按鈕停用', asy
   await expect(c.locator('.order-btn')).toBeDisabled();
 });
 
-test('E4 已訂同日同餐時，同餐其他品項停用並標示「已訂同餐」', async ({ page, request }) => {
+test('E4 已訂同日同餐時，同餐其他品項停用並標示「已訂購」', async ({ page, request }) => {
   // 種子：S033 已訂 12/9 午餐 M1209A
   await resetAt(request, '2026-12-08 10:00:00');
   await openAs(page, 'S033');
 
   for (const id of ['M1209A', 'M1209B', 'M1209C']) {
     await expect(card(page, id).locator('.order-btn')).toBeDisabled();
-    await expect(card(page, id).locator('.status')).toHaveText('已訂同餐');
+    await expect(card(page, id).locator('.status')).toHaveText('已訂購');
   }
   // 同一天晚餐不受影響
   await expect(card(page, 'M1209D').locator('.order-btn')).toBeEnabled();
@@ -76,7 +76,7 @@ test('E5 訂購成功：顯示成功訊息、剩餘減 1、同餐其他品項停
   await expect(page.locator('#message')).toContainText('咖哩雞飯');
   await expect(c.locator('.remaining')).toHaveText('29');
   await expect(card(page, 'M1209A').locator('.order-btn')).toBeDisabled();
-  await expect(card(page, 'M1209A').locator('.status')).toHaveText('已訂同餐');
+  await expect(card(page, 'M1209A').locator('.status')).toHaveText('已訂購');
 });
 
 test('E6 畫面未更新時送出逾期訂單：顯示後端拒絕原因並重新整理狀態', async ({ page, request }) => {
